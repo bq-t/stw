@@ -81,11 +81,7 @@ function Tracker() {
       <MissionFilters value={filters} onChange={setFilters} />
 
       {!missions.data ? (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-72" />
-          ))}
-        </div>
+        <MissionSkeletons />
       ) : shown === 0 ? (
         <div className="results-in flex flex-col items-center gap-5 py-10 text-center">
           {/* Plain <img>: static export, local files. */}
@@ -115,10 +111,22 @@ function Tracker() {
   );
 }
 
+function MissionSkeletons() {
+  return (
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+      {Array.from({ length: 4 }, (_, i) => (
+        <Skeleton key={i} className="h-72" />
+      ))}
+    </div>
+  );
+}
+
 export function TrackerView() {
   // useSearchParams needs a Suspense boundary in a static export.
   return (
-    <Suspense>
+    // The fallback is what the static HTML shows: the loading grid keeps the page as tall as the
+    // tracker will be, so the footer does not start under the title and jump down (layout shift).
+    <Suspense fallback={<MissionSkeletons />}>
       <Tracker />
     </Suspense>
   );

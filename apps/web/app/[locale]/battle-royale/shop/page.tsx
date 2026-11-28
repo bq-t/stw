@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { RotationTimer } from '@/components/missions/RotationTimer';
 import { BrShop } from '@/components/shop/ShopView';
 import { BrShopFilters } from '@/components/shop/BrShopFilters';
@@ -11,11 +11,10 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/battle-royale/shop'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Shop' });
-  return {
+  return pageMetadata('/battle-royale/shop', locale as Locale, {
     title: t('title'),
     description: t('metaDescription'),
-    alternates: alternatesFor('/battle-royale/shop', locale as Locale),
-  };
+  });
 }
 
 export default async function BrShopPage({ params }: PageProps<'/[locale]/battle-royale/shop'>) {

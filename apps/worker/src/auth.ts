@@ -96,7 +96,7 @@ function redirect(location: string, cookies: string[] = []): Response {
 
 /**
  * Must match a Redirect in the Discord app. `wrangler dev` rewrites request.url to the
- * route's host (stw.bq-t.pro), so local dev sets AUTH_ORIGIN=http://localhost:8787.
+ * route's host (fishstick.bq-t.pro), so local dev sets AUTH_ORIGIN=http://localhost:8787.
  */
 function callbackUrl(request: Request, env: Env): string {
   return new URL('/api/auth/discord/callback', env.AUTH_ORIGIN || request.url).toString();

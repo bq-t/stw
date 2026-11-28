@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
 const UPDATED = '2026-11-10';
 
@@ -10,7 +10,10 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/privacy'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Privacy' });
-  return { title: t('title'), alternates: alternatesFor('/privacy', locale as Locale) };
+  return pageMetadata('/privacy', locale as Locale, {
+    title: t('title'),
+    description: t('metaDescription'),
+  });
 }
 
 export default async function PrivacyPage({ params }: PageProps<'/[locale]/privacy'>) {

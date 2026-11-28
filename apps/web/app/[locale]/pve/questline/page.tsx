@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ZONES } from '@stw/shared';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { QUESTLINE_CHECKED, questVbucks } from '@/data/questline';
 import { QUESTS } from '@/data/questline-quests';
 import { QuestlineView } from '@/components/questline/QuestlineView';
@@ -12,11 +12,10 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/pve/questline'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Questline' });
-  return {
+  return pageMetadata('/pve/questline', locale as Locale, {
     title: t('title'),
     description: t('metaDescription'),
-    alternates: alternatesFor('/pve/questline', locale as Locale),
-  };
+  });
 }
 
 const TOTAL_VBUCKS = ZONES.flatMap((z) => QUESTS[z]).reduce((s, q) => s + questVbucks(q), 0);

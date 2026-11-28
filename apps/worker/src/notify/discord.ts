@@ -57,7 +57,7 @@ export interface EmojiSet {
 const NO_VBUCKS_IMAGE = 'https://cdn.discordapp.com/emojis/1569256643819077642.webp?size=160';
 
 export interface DiscordOptions {
-  /** Site origin for links, e.g. "https://stw.bq-t.pro". */
+  /** Site origin for links, e.g. "https://fishstick.bq-t.pro". */
   siteUrl: string;
   /** Default: the application emoji (bot/app-emojis.json, `pnpm bot:emojis`), shown anywhere. */
   emojis?: EmojiSet;

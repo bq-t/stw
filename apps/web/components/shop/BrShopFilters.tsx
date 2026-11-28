@@ -18,6 +18,7 @@ import {
   typeKeyOf,
   useBrFilters,
   useShowLego,
+  type BrFilters,
   type BrOnly,
 } from './brFilters';
 
@@ -63,10 +64,15 @@ function LegoSwitch() {
   );
 }
 
-function Filters() {
+/** The filters from the URL. */
+function UrlFilters() {
+  const [value, onChange] = useBrFilters();
+  return <Filters value={value} onChange={onChange} />;
+}
+
+function Filters({ value, onChange }: { value: BrFilters; onChange: (next: BrFilters) => void }) {
   const t = useTranslations('Shop.filters');
   const locale = useLocale();
-  const [value, onChange] = useBrFilters();
   // The same query as the shop below: one request, shared cache.
   const shop = useQuery({
     queryKey: ['shop', 'br', locale],
@@ -157,8 +163,10 @@ export function BrShopFilters() {
   if (IS_DEMO) return null;
   // useSearchParams needs a Suspense boundary in a static export.
   return (
-    <Suspense>
-      <Filters />
+    // The fallback (the static HTML) is the bar with no filters on: the same height as the real
+    // one on every screen, so the header row does not grow when it appears (layout shift).
+    <Suspense fallback={<Filters value={NO_BR_FILTERS} onChange={() => {}} />}>
+      <UrlFilters />
     </Suspense>
   );
 }

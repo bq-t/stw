@@ -17,7 +17,7 @@ function workerVar(name: string): string | undefined {
 
 const token = process.env.DISCORD_BOT_TOKEN;
 const appId = workerVar('DISCORD_CLIENT_ID');
-const site = workerVar('SITE_URL') ?? 'https://stw.bq-t.pro';
+const site = workerVar('SITE_URL') ?? 'https://fishstick.bq-t.pro';
 if (!token || !appId) {
   console.error('Need DISCORD_BOT_TOKEN in .env and DISCORD_CLIENT_ID in wrangler.toml');
   process.exit(1);

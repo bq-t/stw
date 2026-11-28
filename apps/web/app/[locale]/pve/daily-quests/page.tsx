@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { QUEST_CATEGORIES, QUESTS_CHECKED } from '@/data/daily-quests';
 import { QuestCategorySection } from '@/components/quests/QuestCategorySection';
 import { OpenQuestFromHash } from '@/components/quests/OpenQuestFromHash';
@@ -11,11 +11,10 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/pve/daily-quests'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'DailyQuests' });
-  return {
+  return pageMetadata('/pve/daily-quests', locale as Locale, {
     title: t('title'),
     description: t('metaDescription'),
-    alternates: alternatesFor('/pve/daily-quests', locale as Locale),
-  };
+  });
 }
 
 export default async function DailyQuestsPage({ params }: PageProps<'/[locale]/pve/daily-quests'>) {

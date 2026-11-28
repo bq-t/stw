@@ -31,7 +31,10 @@
     "demo": "Demo data: the live feed is not connected yet",
     "empty": "No missions match the filters",
     "resetFilters": "Reset filters",
-    "missionsCount": "{count, plural, one {# mission} other {# missions}}"
+    "missionsCount": "{count, plural, one {# mission} other {# missions}}",
+    "metaTitle": "Today's Save the World missions and V-Bucks alerts",
+    "metaDescription": "Every Fortnite Save the World mission of the day in all four zones with its rewards. V-Bucks missions first, filters by zone, reward and power level, a timer to the 00:00 UTC rotation.",
+    "intro": "Every mission in all four zones with its rewards. Updated at the 00:00 UTC rotation."
   },
   "Reward": {
     "foundersOnly": "Only Founders get V-Bucks from alerts. Other players get X-Ray Tickets instead."
@@ -174,7 +177,8 @@
     "links": "Links to Discord and other sites follow those sites' own privacy policies.",
     "contactTitle": "Contact",
     "contact": "Questions about privacy: write to us on Discord.",
-    "account": "If you log in with Discord, we store your Discord user id, name, avatar and language, plus a login cookie (stw_session) for 30 days, and the notification filters you create. Logging out ends the session. To delete your data, write to us on Discord."
+    "account": "If you log in with Discord, we store your Discord user id, name, avatar and language, plus a login cookie (stw_session) for 30 days, and the notification filters you create. Logging out ends the session. To delete your data, write to us on Discord.",
+    "metaDescription": "What Fishstick stores about you: page views without cookies, a Discord login session and the notification settings you choose. No ads tracking, nothing sold."
   },
   "Rarity": {
     "common": "Common",
@@ -291,7 +295,14 @@
     "eventsHow": "Event questlines have not paid V-Bucks since Road Trip in 2018",
     "once": "Once, in total: {amount} V-Bucks, plus daily quests and missions every day.",
     "qWho": "Who gets V-Bucks?",
-    "aWho": "Only Founders: players who bought a Founder’s Pack, which was sold until mid-2020.\nEveryone else gets the same amount of X-Ray Tickets instead of V-Bucks from all these sources."
+    "aWho": "Only Founders: players who bought a Founder’s Pack, which was sold until mid-2020.\nEveryone else gets the same amount of X-Ray Tickets instead of V-Bucks from all these sources.",
+    "basics": "Basics",
+    "qRotation": "When do the missions change?",
+    "aRotation": "Every day at 00:00 UTC all missions and their rewards change at once.\nThe timer at the top of the tracker counts down to it in your time.",
+    "qZones": "Which zone has which power level?",
+    "aZones": "Stonewood: {stonewood}. Plankerton: {plankerton}. Canny Valley: {canny}. Twine Peaks: {twine}.\nEach zone opens as you go through the questline, and missions with V-Bucks can appear in any of them.",
+    "qXray": "What are X-Ray Tickets?",
+    "aXray": "The currency players without a Founder’s Pack get instead of V-Bucks, from the same sources and in the same amounts.\nThey buy X-Ray Llamas in the Save the World shop and cannot be spent outside Save the World."
   },
   "NotFound": {
     "title": "Page not found",

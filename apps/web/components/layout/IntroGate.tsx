@@ -16,23 +16,28 @@ const NAV_TIMEOUT_MS = 2500;
 const FLIGHT_MS = 450;
 const FLIGHT_EASING = 'cubic-bezier(0.3, 0, 0.2, 1)';
 
-/**
- * Runs while the HTML is parsed, before the first paint: on the home page (/, /pve, also /ru/…)
- * of a first visit it
- * marks <html data-intro>, and the CSS shows the intro (`.intro` in globals.css). The static
- * HTML has no access to localStorage, so React alone could only show it with a flash.
- */
-export const INTRO_SCRIPT = `try{if(!localStorage.getItem(${JSON.stringify(DONE_KEY)})&&/^\\/((en|ru)\\/?)?(pve\\/?)?$/.test(location.pathname))document.documentElement.dataset.intro=''}catch(e){}`;
-
 type Mode = 'br' | 'pve';
-/** `open` also stands for "hidden": whether the intro shows is <html data-intro>. */
-type Phase = 'open' | 'navigating' | 'leaving' | 'entering';
 
 /** `hero`: the character in the card window (cut from the owner's renders, public/images/intro). */
 const MODES: { mode: Mode; href: string; hero: string; badge?: boolean }[] = [
   { mode: 'br', href: '/battle-royale/shop', hero: '/images/intro/br.webp', badge: true },
   { mode: 'pve', href: '/pve', hero: '/images/intro/stw.webp' },
 ];
+
+/** Preloads the card pictures first in line (part of INTRO_SCRIPT). */
+const PRELOAD_HEROES = `${JSON.stringify(MODES.map((m) => m.hero))}.forEach(function(h){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=h;l.fetchPriority='high';document.head.appendChild(l)})`;
+
+/**
+ * Runs while the HTML is parsed, before the first paint: on the home page (/, /pve, also /ru/…)
+ * of a first visit it marks <html data-intro>, and the CSS shows the intro (`.intro` in
+ * globals.css). The static HTML has no access to localStorage, so React alone could only show it
+ * with a flash. It also preloads the card pictures: they are the intro's largest paint, and their
+ * <img> are lazy, so a hidden intro (every later visit) does not download them.
+ */
+export const INTRO_SCRIPT = `try{if(!localStorage.getItem(${JSON.stringify(DONE_KEY)})&&/^\\/((en|ru)\\/?)?(pve\\/?)?$/.test(location.pathname)){document.documentElement.dataset.intro='';${PRELOAD_HEROES}}}catch(e){}`;
+
+/** `open` also stands for "hidden": whether the intro shows is <html data-intro>. */
+type Phase = 'open' | 'navigating' | 'leaving' | 'entering';
 
 const isShown = () => 'intro' in document.documentElement.dataset;
 
@@ -252,12 +257,13 @@ export function IntroGate() {
             onClick={dismiss}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && dismiss()}
           />
-          <h1
+          {/* Not a heading: the intro sits in every page, and the page keeps its own h1. */}
+          <p
             id="intro-title"
             className="intro-title fn-title text-center text-3xl text-white sm:text-5xl"
           >
             {t('title')}
-          </h1>
+          </p>
           <div className="intro-cards">
             {MODES.map(({ mode, href, hero, badge }) => (
               <button
@@ -273,7 +279,14 @@ export function IntroGate() {
                   <span className="intro-card-art" />
                   {/* Plain <img>: static export, local files. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={hero} alt="" width={600} height={750} className="intro-card-hero" />
+                  <img
+                    src={hero}
+                    alt=""
+                    width={600}
+                    height={750}
+                    loading="lazy"
+                    className="intro-card-hero"
+                  />
                   <span className="intro-card-shine" />
                 </span>
                 <span className="intro-card-plate">

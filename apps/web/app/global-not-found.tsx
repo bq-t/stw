@@ -20,20 +20,20 @@ import './globals.css';
 
 const unbounded = Unbounded({
   variable: '--font-unbounded',
-  subsets: ['latin', 'cyrillic'],
+  subsets: ['latin'],
   weight: ['800'],
 });
 
 const fnFont = Fira_Sans_Extra_Condensed({
   variable: '--font-fn',
-  subsets: ['latin', 'cyrillic'],
+  subsets: ['latin'],
   weight: ['800'],
   style: ['italic'],
 });
 
 const onest = Onest({
   variable: '--font-onest',
-  subsets: ['latin', 'cyrillic'],
+  subsets: ['latin'],
 });
 
 // Its own document: the same viewport as app/[locale]/layout.tsx.

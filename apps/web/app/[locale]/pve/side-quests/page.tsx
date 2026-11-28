@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { SIDE_CHECKED } from '@/data/side-quests';
 import { SideQuestsView } from '@/components/side-quests/SideQuestsView';
 
@@ -10,11 +10,10 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/pve/side-quests'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'SideQuests' });
-  return {
+  return pageMetadata('/pve/side-quests', locale as Locale, {
     title: t('title'),
     description: t('metaDescription'),
-    alternates: alternatesFor('/pve/side-quests', locale as Locale),
-  };
+  });
 }
 
 export default async function SideQuestsPage({ params }: PageProps<'/[locale]/pve/side-quests'>) {

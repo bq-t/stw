@@ -2599,7 +2599,8 @@ html[data-menu-open] body {
 .intro-card-badge {
   display: block;
   padding: 0.3rem 0.8rem 0.3rem 1rem;
-  background: #e5434f;
+  /* White text on it passes 4.5:1 (#e5434f was 4.0). */
+  background: #d6343f;
   color: #fff;
   font-family: var(--font-fn), system-ui, sans-serif;
   font-style: italic;

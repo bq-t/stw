@@ -28,10 +28,12 @@
 /ru/events           /ru/pve/events           301
 /ru/br/*             /ru/battle-royale/:splat 301
 
-# The front page is the tracker for now; a temporary redirect keeps / free for a page of its own.
-/                    /pve                     302
-/ru                  /ru/pve                  302
-/ru/                 /ru/pve                  302
+# The front page is the tracker: a permanent redirect, so search engines index /pve (its canonical)
+# and not / as a copy of it. Browsers cache a 301: if / ever gets a page of its own, old visitors
+# keep landing on /pve until their cache expires.
+/                    /pve                     301
+/ru                  /ru/pve                  301
+/ru/                 /ru/pve                  301
 
 # No duplicate /en URLs for search engines.
 /en           /                301

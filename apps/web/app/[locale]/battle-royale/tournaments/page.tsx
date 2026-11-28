@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { Tournaments } from '@/components/events/EventsView';
 
 export async function generateMetadata({
@@ -9,11 +9,10 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/battle-royale/tournaments'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Events' });
-  return {
+  return pageMetadata('/battle-royale/tournaments', locale as Locale, {
     title: t('tournamentsTitle'),
     description: t('tournamentsMetaDescription'),
-    alternates: alternatesFor('/battle-royale/tournaments', locale as Locale),
-  };
+  });
 }
 
 export default async function TournamentsPage({

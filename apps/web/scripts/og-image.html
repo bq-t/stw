@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Link preview picture, screenshot by scripts/og-image.mjs into public/images/og.jpg (1200×630). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        /* The header's brand fill, darker in the corners. */
+        background: radial-gradient(
+          circle farthest-corner at 50% 45%,
+          #fd8a3b 0%,
+          #db5814 55%,
+          #a8400c 100%
+        );
+      }
+      .plexus {
+        position: absolute;
+        inset: 0;
+        background: url('../public/images/bg-plexus.svg') center / 900px auto repeat;
+        opacity: 0.18;
+        mix-blend-mode: screen;
+      }
+      .logo {
+        position: relative;
+        width: 520px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="plexus"></div>
+    <img class="logo" src="../public/images/logo.svg" alt="" />
+  </body>
+</html>

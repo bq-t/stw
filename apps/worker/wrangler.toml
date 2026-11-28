@@ -4,8 +4,13 @@ compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
 # The site's own domain serves the API too, so the login cookie is first-party.
-# workers.dev keeps working for the old NEXT_PUBLIC_API_URL.
-routes = [{ pattern = "stw.bq-t.pro/api/*", zone_name = "bq-t.pro" }]
+# workers.dev keeps working for the old NEXT_PUBLIC_API_URL. stw.bq-t.pro is the old domain: it
+# redirects to fishstick.bq-t.pro (a Cloudflare redirect rule, which runs before this route), so
+# its route and origin only matter until that rule is on; drop them after the move.
+routes = [
+  { pattern = "fishstick.bq-t.pro/api/*", zone_name = "bq-t.pro" },
+  { pattern = "stw.bq-t.pro/api/*", zone_name = "bq-t.pro" },
+]
 workers_dev = true
 
 # Every 5 minutes: the Epic status for the bot's boards (one D1 write per run), and the
@@ -27,9 +32,9 @@ migrations_dir = "migrations"
 
 [vars]
 # Comma-separated origins allowed by CORS. localhost is always allowed.
-ALLOWED_ORIGINS = "https://stw.bq-t.pro,https://stw-vbucks.pages.dev"
+ALLOWED_ORIGINS = "https://fishstick.bq-t.pro,https://stw.bq-t.pro,https://stw-vbucks.pages.dev"
 # Links and images in the Discord message.
-SITE_URL = "https://stw.bq-t.pro"
+SITE_URL = "https://fishstick.bq-t.pro"
 # Discord application "Fishstick" (login on the site, later the bot). Empty → login is off.
 DISCORD_CLIENT_ID = "1569345926382755981"
 # Bot: checks the signature of /api/discord/interactions. Empty → the bot endpoint is off.

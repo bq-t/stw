@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { NotificationsView } from '@/components/notifications/NotificationsView';
 
 export async function generateMetadata({
@@ -9,13 +9,11 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/notifications'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Notifications' });
-  return {
+  return pageMetadata('/notifications', locale as Locale, {
     title: t('title'),
     description: t('metaDescription'),
-    alternates: alternatesFor('/notifications', locale as Locale),
-    // A personal page: nothing to index without a login.
-    robots: { index: false },
-  };
+    index: false,
+  });
 }
 
 export default async function NotificationsPage({ params }: PageProps<'/[locale]/notifications'>) {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { StwShop } from '@/components/shop/ShopView';
 
 export async function generateMetadata({
@@ -9,11 +9,10 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/pve/shop'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Shop' });
-  return {
+  return pageMetadata('/pve/shop', locale as Locale, {
     title: t('stwTitle'),
     description: t('stwMetaDescription'),
-    alternates: alternatesFor('/pve/shop', locale as Locale),
-  };
+  });
 }
 
 export default async function StwShopPage({ params }: PageProps<'/[locale]/pve/shop'>) {

@@ -33,8 +33,16 @@ export function RotationTimer({ label }: { label?: string }) {
   return (
     <div title={t('rotationAt', { time: localTime })} className="flex items-baseline gap-2">
       <span className="text-sm text-white/80">{label ?? t('nextRotation')}</span>
-      <span className="font-display text-xl font-extrabold text-white tabular-nums">
-        {ms === null ? '--:--:--' : format(ms)}
+      {/*
+        A hidden 00:00:00 in the same grid cell keeps the width of the digits while the static
+        HTML shows dashes: they are narrower, and the title row re-wrapped on phones when the
+        time came in (layout shift).
+      */}
+      <span className="inline-grid font-display text-xl font-extrabold text-white tabular-nums">
+        <span aria-hidden className="invisible col-start-1 row-start-1">
+          00:00:00
+        </span>
+        <span className="col-start-1 row-start-1">{ms === null ? '--:--:--' : format(ms)}</span>
       </span>
     </div>
   );
