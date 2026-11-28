@@ -10,6 +10,7 @@ import { VbucksIcon } from '@/components/missions/VbucksIcon';
 import { CardOverlay } from '@/components/layout/CardOverlay';
 import { useNow } from '@/components/events/time';
 import { fetchBrShop } from '@/lib/api';
+import { SITE_URL } from '@/lib/site';
 import {
   isDefaultBrFilters,
   isLeaving,
@@ -82,17 +83,35 @@ function useLookIndex(count: number, delay: number): number {
  * round again. The outgoing look wipes out along a slanted line as the next wipes in, and a
  * glare runs along the frame at the same angle (`glare`, the card's own element).
  */
+/**
+ * The fortnite-api renders are PNGs of about 1024px and up to 1 MB each, shown in tiles of about
+ * 200px: a tile gets a copy resized by Cloudflare on the site's zone (Images → Transformations,
+ * fortnite-api.com allowed as a source; 5000 unique copies a month on the free plan). Off the
+ * site (localhost, pages.dev) the original is used; where the copy fails (transformations off,
+ * the month's quota spent) the <img> falls back to the original (onError in Art).
+ */
+const RESIZE = typeof window !== 'undefined' && window.location.origin === SITE_URL;
+function tileSrc(src: string): string {
+  return RESIZE ? `/cdn-cgi/image/width=512,fit=scale-down,format=auto/${src}` : src;
+}
+
 function Art({
   item,
   delay = 0,
   glare,
   index: picked,
+  small = false,
+  eager = false,
 }: {
   item: BrShopItem;
   delay?: number;
   glare?: RefObject<HTMLSpanElement | null>;
   /** The look to show (the open card steps it itself); the clock's look when omitted. */
   index?: number;
+  /** A tile: resized copies (tileSrc). */
+  small?: boolean;
+  /** Among the first tiles on the screen: no lazy loading (the largest paint). */
+  eager?: boolean;
 }) {
   const looks = looksOf(item, useShowLego());
   const clock = useLookIndex(looks.length, delay);
@@ -166,9 +185,17 @@ function Art({
         <img
           key={src}
           ref={(el) => void (imgs.current[k] = el)}
-          src={src}
+          src={small ? tileSrc(src) : src}
           alt=""
-          loading="lazy"
+          loading={eager ? 'eager' : 'lazy'}
+          onError={(e) => {
+            // The resized copy failed: the original, once.
+            const img = e.currentTarget;
+            if (small && !img.dataset.original) {
+              img.dataset.original = '';
+              img.src = src;
+            }
+          }}
           className="shop-card-img"
           style={k === first ? undefined : { visibility: 'hidden' }}
         />
@@ -229,9 +256,12 @@ function Tile({
   leaving,
   delay,
   hidden,
+  eager,
   onOpen,
 }: {
   item: BrShopItem;
+  /** Among the first tiles: its pictures load right away. */
+  eager: boolean;
   isNew: boolean;
   /** Its last day in the shop: gone after the next reset. */
   leaving: boolean;
@@ -248,18 +278,13 @@ function Tile({
   return (
     <li
       className="shop-card"
-      role="button"
-      tabIndex={0}
-      aria-label={item.name}
       data-offer={item.offerId}
       data-wide={item.kind === 'bundle' ? '' : undefined}
       data-first={item.firstRelease ? '' : undefined}
       // Opacity, not visibility: the shown look sets its own visibility and would stay in sight.
       style={{ ...tileLook(item), opacity: hidden ? 0 : undefined }}
-      onClick={onOpen}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
     >
-      <Art item={item} delay={delay} glare={glare} />
+      <Art item={item} delay={delay} glare={glare} small eager={eager} />
       {many && <span ref={glare} aria-hidden className="shop-card-glare" />}
       <div className="shop-card-text">
         <p className="fn-title text-xl leading-tight">{item.name}</p>
@@ -278,6 +303,11 @@ function Tile({
         </span>
       )}
       {leaving && <LeavingTag outDate={item.outDate} />}
+      {/*
+        The whole tile opens the offer: a see-through button over it (a list item cannot be a
+        button itself, and its name is the item's, as screen readers announce it).
+      */}
+      <button type="button" className="shop-card-open" aria-label={item.name} onClick={onOpen} />
       {item.firstRelease ? (
         <span className="shop-card-badge shop-card-badge-first">
           <span className="intro-card-badge shop-badge-first">{t('newContent')}</span>
@@ -582,6 +612,7 @@ function Shop() {
       leaving={leavingOf(item)}
       delay={delayOf(item)}
       hidden={open === item.offerId}
+      eager={all.indexOf(item) < 4}
       onOpen={() => setOpen(item.offerId)}
     />
   );

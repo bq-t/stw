@@ -68,6 +68,8 @@ function pin(el: HTMLElement | null, r: DOMRect) {
   el.style.top = `${r.y}px`;
   el.style.width = `${r.width}px`;
   el.style.height = `${r.height}px`;
+  // From here on the flying logo is the one shown (globals.css, .intro-flyer).
+  document.documentElement.dataset.introLogo = '';
 }
 
 /** Lands `el` on `to`, starting from where `from` is. */
@@ -256,7 +258,12 @@ export function IntroGate() {
             aria-label={t('close')}
             onClick={dismiss}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && dismiss()}
-          />
+          >
+            {/* The same face, still, for the static HTML: the flying layer has no place until
+                the script pins it, and stood in the top left corner until then. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/logo.svg" alt="" className="intro-logo-still" />
+          </div>
           {/* Not a heading: the intro sits in every page, and the page keeps its own h1. */}
           <p
             id="intro-title"

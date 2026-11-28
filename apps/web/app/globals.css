@@ -1498,9 +1498,17 @@ body::before {
 .shop-card {
   cursor: pointer;
 }
-.shop-card:focus-visible {
+.shop-card:has(> .shop-card-open:focus-visible) {
   outline: 2px solid #fff;
   outline-offset: 2px;
+}
+/* Covers the tile and takes its clicks; the badges above it are only pictures. */
+.shop-card-open {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  cursor: pointer;
+  outline: none;
 }
 /*
  * More looks (styles, LEGO) take turns with the main render, driven from BrShopView (Art): the
@@ -2678,6 +2686,21 @@ html[data-menu-open] body {
 }
 html[data-intro] .intro-flyer {
   display: block;
+}
+/*
+ * Until the script pins the flying logo onto its slot (<html data-intro-logo>), it has no
+ * position: the still copy in the slot stands in for it.
+ */
+html:not([data-intro-logo]) .intro-flyer {
+  visibility: hidden;
+}
+.intro-logo-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+html[data-intro-logo] .intro-logo-still {
+  visibility: hidden;
 }
 .intro-flyer > svg {
   display: block;
