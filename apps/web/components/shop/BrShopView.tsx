@@ -79,11 +79,6 @@ function useLookIndex(count: number, delay: number): number {
 }
 
 /**
- * The tile's render. With more looks (styles, LEGO) they take turns: normal, styles, LEGO and
- * round again. The outgoing look wipes out along a slanted line as the next wipes in, and a
- * glare runs along the frame at the same angle (`glare`, the card's own element).
- */
-/**
  * The fortnite-api renders are PNGs of about 1024px and up to 1 MB each, shown in tiles of about
  * 200px: a tile gets a copy resized by Cloudflare on the site's zone (Images → Transformations,
  * fortnite-api.com allowed as a source; 5000 unique copies a month on the free plan). Off the
@@ -95,6 +90,11 @@ function tileSrc(src: string): string {
   return RESIZE ? `/cdn-cgi/image/width=512,fit=scale-down,format=auto/${src}` : src;
 }
 
+/**
+ * The tile's render. With more looks (styles, LEGO) they take turns: normal, styles, LEGO and
+ * round again. The outgoing look wipes out along a slanted line as the next wipes in, and a
+ * glare runs along the frame at the same angle (`glare`, the card's own element).
+ */
 function Art({
   item,
   delay = 0,
@@ -496,15 +496,68 @@ function TrackList({
   tile: (item: BrShopItem) => React.ReactNode;
 }) {
   const t = useTranslations('Shop');
+  // A hundred and more tracks: their tiles exist only while the list is open.
+  const [open, setOpen] = useState(false);
   return (
-    <details className="fn-block p-3">
+    <details className="fn-block p-3" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer font-display text-lg font-extrabold uppercase">
         {t('jamTracks', { count: section.items.length })}
       </summary>
-      <ul className="shop-grid shop-grid-tracks mt-4">{section.items.map(tile)}</ul>
+      {open && <ul className="shop-grid shop-grid-tracks mt-4">{section.items.map(tile)}</ul>}
     </details>
   );
 }
+
+/** Grid cells an item takes: bundles are two wide. */
+const cellsOf = (items: BrShopItem[]) =>
+  items.reduce((n, i) => n + (i.kind === 'bundle' ? 2 : 1), 0);
+
+/**
+ * A section's tiles, rendered once the section comes near the screen: the shop has 500 and more
+ * items, and rendering them all at once blocked the page for over a second. Until then one
+ * empty cell of the grid's height (globals.css, .shop-grid-filler) keeps the page as long.
+ */
+function LazyGrid({
+  items,
+  tile,
+  eager,
+}: {
+  items: BrShopItem[];
+  tile: (item: BrShopItem) => React.ReactNode;
+  /** Near the top: rendered right away. */
+  eager: boolean;
+}) {
+  const [shown, setShown] = useState(eager);
+  const grid = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const el = grid.current;
+    if (shown || !el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setShown(true);
+      },
+      { rootMargin: '1500px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown]);
+  return (
+    <ul ref={grid} className="shop-grid">
+      {shown ? (
+        items.map(tile)
+      ) : (
+        <li
+          aria-hidden
+          className="shop-grid-filler"
+          style={{ '--cells': cellsOf(items) } as React.CSSProperties}
+        />
+      )}
+    </ul>
+  );
+}
+
+/** Grid cells rendered right away, from the top: about the first screen and a half. */
+const EAGER_CELLS = 24;
 
 /** Anchor id of a section (names repeat across days, not within one shop). */
 const sectionId = (name: string) =>
@@ -647,12 +700,16 @@ function Shop() {
         entries={nav}
       />
       <div className="flex min-w-0 flex-col gap-12">
-        {items.map((s) => (
+        {items.map((s, k) => (
           <section key={s.name} id={sectionId(s.name)} className="flex flex-col gap-4">
             <h2 className="font-display text-2xl font-extrabold text-white uppercase sm:text-3xl">
               {s.name}
             </h2>
-            <ul className="shop-grid">{s.items.map(tile)}</ul>
+            <LazyGrid
+              items={s.items}
+              tile={tile}
+              eager={k === 0 || cellsOf(items.slice(0, k).flatMap((x) => x.items)) < EAGER_CELLS}
+            />
           </section>
         ))}
         {tracks.map((s) => (

@@ -1472,6 +1472,18 @@ body::before {
 .shop-grid > .shop-card[data-wide] {
   grid-column: span 2;
 }
+/*
+ * Stands in for a section's tiles until they render (LazyGrid in BrShopView): as tall as
+ * --cells tiles in rows of --cols, by the tile height above.
+ */
+.shop-grid > .shop-grid-filler {
+  grid-column: 1 / -1;
+  height: calc(
+    round(up, var(--cells) / var(--cols), 1) *
+      ((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * var(--ratio, 4 / 3) + var(--gap)) -
+      var(--gap)
+  );
+}
 .shop-card {
   position: relative;
   border: 5px solid color-mix(in srgb, var(--tile) 55%, transparent);
