@@ -35,7 +35,7 @@ pnpm --filter worker db:migrate:local   # D1 schema into the local DB (db:migrat
 pnpm bot:emojis         # copy our server emoji into the app emoji (bot/app-emojis.json), so the bot shows them anywhere
 pnpm bot:register       # Fishstick slash commands + install settings (--endpoint sets the Interactions URL to the site)
 pnpm seed:local         # demo snapshot + history into the Worker LOCAL KV (then dev:worker + dev:web with NEXT_PUBLIC_API_URL)
-pnpm bot:preview shop kind=stw [--ru] [--print]   # run a bot command (or `notify subscription|vbucks|reminder`, with fake_vbucks=N / no_vbucks=1) on the local Worker data and post it to DEV_PREVIEW_TARGET from apps/worker/.dev.vars (test channel id, posted by the bot, or a webhook URL); --refresh loads snapshot/status/shops/tournaments into the local DBs; no deploy needed
+pnpm bot:preview shop kind=stw [--ru] [--print]   # run a bot command (or `notify subscription|vbucks|reminder`, with fake_vbucks=N / no_vbucks=1 / fake_mythic=N, a mythic survivor on N alerts) on the local Worker data and post it to DEV_PREVIEW_TARGET from apps/worker/.dev.vars (test channel id, posted by the bot, or a webhook URL; `--to=<channel id>` posts elsewhere); --refresh loads snapshot/status/shops/tournaments into the local DBs; no deploy needed
 ```
 
 ## Deploy
