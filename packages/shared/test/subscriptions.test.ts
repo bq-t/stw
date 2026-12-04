@@ -86,6 +86,38 @@ describe('matchesSubscription', () => {
     expect(matchesSubscription(mission([[SHARD, 39]]), f)).toBe(false);
   });
 
+  it('takes rewards of at least the rarity, of the chosen category', () => {
+    const LEGENDARY = 'Worker:workerbasic_sr_t01';
+    const MYTHIC = 'Worker:managerdoctor_sr_kingsly_t01';
+    const EPIC = 'Worker:workerbasic_vr_t01';
+    const MYTHIC_HERO = 'Hero:hid_outlander_myth02_sr_t01';
+    const mythic = parseSubscriptionFilter({
+      alert: 'all',
+      rewards: ['survivor'],
+      minRarity: 'mythic',
+    })!;
+    expect(matchesSubscription(mission([[MYTHIC, 1]]), mythic)).toBe(true);
+    expect(matchesSubscription(mission([[LEGENDARY, 1]]), mythic)).toBe(false);
+    // A mythic hero next to a plain survivor is not a mythic survivor.
+    expect(
+      matchesSubscription(
+        mission([
+          [EPIC, 1],
+          [MYTHIC_HERO, 1],
+        ]),
+        mythic,
+      ),
+    ).toBe(false);
+    const legendary = parseSubscriptionFilter({ rewards: ['survivor'], minRarity: 'legendary' })!;
+    expect(matchesSubscription(mission([[MYTHIC, 1]]), legendary)).toBe(true);
+    expect(matchesSubscription(mission([[LEGENDARY, 1]]), legendary)).toBe(true);
+    expect(matchesSubscription(mission([[EPIC, 1]]), legendary)).toBe(false);
+    // No category: any reward of that rarity.
+    const any = parseSubscriptionFilter({ minRarity: 'mythic' })!;
+    expect(matchesSubscription(mission([[MYTHIC_HERO, 1]]), any)).toBe(true);
+    expect(parseSubscriptionFilter({ minRarity: 'common' })).not.toHaveProperty('minRarity');
+  });
+
   it('ignores event currency for "any reward >= N"', () => {
     const f = parseSubscriptionFilter({ minQty: 100 })!;
     expect(

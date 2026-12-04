@@ -10,6 +10,7 @@
 //   pnpm bot:preview notify reminder region=NAE
 //   pnpm bot:preview --refresh              # load snapshot, status, shops, tournaments into the local DBs
 //   pnpm bot:preview shop kind=stw --print  # print the message JSON, post nothing
+//   pnpm bot:preview notify subscription reward=survivor rarity=mythic fake_mythic=3 --to=<channel id>
 //
 // Needs DEV_PREVIEW_TARGET in apps/worker/.dev.vars (a test channel id, posted by the bot,
 // or a webhook URL), optionally DEV_PREVIEW_USER (your Discord user id). Restart
@@ -18,6 +19,8 @@
 const WORKER_URL = process.env.WORKER_URL ?? 'http://localhost:8787';
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
+// --to=<channel id>: post there instead of DEV_PREVIEW_TARGET.
+const to = args.find((a) => a.startsWith('--to='))?.slice('--to='.length);
 const words = args.filter((a) => !a.startsWith('--') && !a.includes('='));
 const options: Record<string, string | number> = {};
 for (const a of args.filter((x) => !x.startsWith('--') && x.includes('='))) {
@@ -33,6 +36,7 @@ const body = {
   locale: flags.has('--ru') ? 'ru' : 'en',
   refresh: flags.has('--refresh'),
   dry: flags.has('--print'),
+  target: to,
 };
 if (!first && !body.refresh) {
   console.error('usage: pnpm bot:preview <command> [sub] [key=value…] [--ru] [--refresh]');

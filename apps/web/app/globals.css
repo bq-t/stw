@@ -1290,6 +1290,60 @@ body::before {
   --cut: 10px;
   min-width: 0;
 }
+/*
+ * The BR shop's filter bar: pinned under the header at the section nav's height, the items run
+ * under it. The shadow is a filter: the panel's clip-path would cut a box-shadow. Below the
+ * unfolded section nav (z-index 20), which lies over it.
+ */
+.shop-bar {
+  position: sticky;
+  top: var(--stick-top);
+  z-index: 15;
+  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.35));
+}
+/* Section anchors land below the bar (html's scroll-padding-top already clears 5.5rem). */
+.shop-section {
+  scroll-margin-top: calc(var(--stick-top) - 5.5rem + var(--shop-bar-h, 3rem) + 0.75rem);
+}
+/* Search field in the chip shape: slanted, the text upright, a brand line under it in focus. */
+.shop-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.75rem;
+  padding-inline: 0.6rem;
+  background: rgb(255 255 255 / 0.08);
+  transform: skewX(-8deg);
+  box-shadow: inset 0 -2px 0 transparent;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.shop-search > * {
+  transform: skewX(8deg);
+}
+.shop-search:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.shop-search:focus-within {
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 -2px 0 var(--brand);
+}
+.shop-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  font-size: 0.875rem;
+  color: #fff;
+  outline: none;
+}
+.shop-search input::placeholder {
+  color: rgb(255 255 255 / 0.5);
+}
+.shop-search input::-webkit-search-cancel-button {
+  display: none;
+}
 .shop-nav ul {
   display: flex;
   gap: 0.35rem;
@@ -1337,7 +1391,7 @@ body::before {
 @media (min-width: 1024px) {
   .shop-nav {
     position: sticky;
-    top: 5.5rem;
+    top: var(--stick-top);
     z-index: 20;
     height: 0;
   }
@@ -1828,6 +1882,8 @@ body::before {
 /* Anchor links (#quest-id etc.) land below the pinned header. */
 html {
   scroll-padding-top: 5.5rem;
+  /* Where bars pinned under the header stop: its height (StickyHeader sets --header-h) and a gap. */
+  --stick-top: calc(var(--header-h, 4.625rem) + 0.875rem);
 }
 /* In-page anchors (Daily Quests, Questline, Side Quests…) glide to their section. */
 @media (prefers-reduced-motion: no-preference) {

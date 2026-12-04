@@ -1,4 +1,5 @@
-import type { AlertKind, Mission, Reward, Zone } from './types';
+import { RARITY_ORDER, rarityOf } from './items';
+import type { AlertKind, Mission, Rarity, Reward, Zone } from './types';
 import { ZONES } from './types';
 
 // Pure helpers over our own types: used by the site (filters, sorting) and the Worker (Discord).
@@ -88,6 +89,27 @@ export interface MissionFilters {
   rewards: RewardCategory[];
   plMin: number;
   plMax: number;
+  /**
+   * A reward of at least this rarity (in one of `rewards`, if any): "legendary" takes legendary
+   * and mythic. The bot's filters only for now: not in the tracker URL.
+   */
+  minRarity?: Rarity;
+}
+
+/** Rarities a filter can ask for (common and uncommon would let nearly everything through). */
+export const RARITY_FILTERS: readonly Rarity[] = ['rare', 'epic', 'legendary', 'mythic'];
+
+/** Does a reward pass the reward filters: one of the categories (any if none), at least the rarity? */
+export function rewardMatches(
+  r: Reward,
+  f: Pick<MissionFilters, 'rewards' | 'minRarity'>,
+): boolean {
+  if (f.rewards.length && !f.rewards.includes(rewardCategory(r.itemId))) return false;
+  if (f.minRarity) {
+    const got = r.rarity ?? rarityOf(r.itemId);
+    if (!got || RARITY_ORDER.indexOf(got) < RARITY_ORDER.indexOf(f.minRarity)) return false;
+  }
+  return true;
 }
 
 export const PL_MIN = 1;
@@ -146,10 +168,9 @@ export function matchesFilters(m: Mission, f: MissionFilters): boolean {
   if (f.alert === 'vbucks' && vbucksOf(m) === 0) return false;
   // Unknown power level (0) is never hidden by the range filter.
   if (m.powerLevel > 0 && (m.powerLevel < f.plMin || m.powerLevel > f.plMax)) return false;
-  if (f.rewards.length) {
-    const cats = new Set(allRewards(m).map((r) => rewardCategory(r.itemId)));
-    if (!f.rewards.some((c) => cats.has(c))) return false;
-  }
+  // Category and rarity of the same reward: "mythic survivor", not a survivor and a mythic hero.
+  if ((f.rewards.length || f.minRarity) && !allRewards(m).some((r) => rewardMatches(r, f)))
+    return false;
   return true;
 }
 

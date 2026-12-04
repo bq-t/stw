@@ -71,6 +71,22 @@ export function matchesBrFilters(item: BrShopItem, f: BrFilters, date: string): 
 }
 
 /**
+ * Text for search: lower case, no accents, ё as е ("Ёлка" finds "елка", "Pokémon" "pokemon").
+ * Й keeps its mark (и + breve after NFKD): it is a letter of its own.
+ */
+export const searchText = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/(?<!и)̆|(?!̆)\p{M}/gu, '')
+    .normalize('NFC')
+    .trim();
+
+/** Does the offer's name contain the search (already through `searchText`)? Empty finds all. */
+export const matchesSearch = (item: BrShopItem, q: string) =>
+  !q || searchText(item.name).includes(q);
+
+/**
  * Filters from the URL and their setter. The setter only changes the query string with the
  * native replaceState (see TrackerView: a router navigation would reload the EN pages).
  * Needs a Suspense boundary (useSearchParams in a static export).

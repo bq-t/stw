@@ -391,6 +391,7 @@
       "zone": "Zone",
       "alert": "Which missions to show",
       "reward": "Reward type",
+      "rarity": "Minimum reward rarity",
       "plMin": "Minimum power level",
       "plMax": "Maximum power level",
       "channel": "Channel for the board",
@@ -526,6 +527,12 @@
       "ASIA": "Asia",
       "ME": "Middle East",
       "OCE": "Oceania"
+    },
+    "rarity": {
+      "rare": "Rare and above",
+      "epic": "Epic and above",
+      "legendary": "Legendary and above",
+      "mythic": "Mythic"
     }
   },
   "Notifications": {
@@ -684,7 +691,10 @@
       "bundle": "Bundles",
       "track": "Jam Tracks",
       "reset": "Reset filters",
-      "empty": "Nothing in today's shop matches these filters."
+      "empty": "Nothing in today's shop matches these filters.",
+      "search": "Search items",
+      "clearSearch": "Clear search",
+      "notFound": "Nothing in today's shop matches this search."
     }
   },
   "Events": {

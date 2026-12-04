@@ -3,6 +3,7 @@
 
 import {
   MIN_QTY_MAX,
+  RARITY_FILTERS,
   REWARD_CATEGORIES,
   SUBSCRIBABLE_ITEMS,
   TOURNAMENT_REGIONS,
@@ -77,6 +78,12 @@ const missionOptions = [
     name: 'reward',
     ...desc('reward'),
     choices: choices(REWARD_CATEGORIES, (m, k) => m.RewardCategory[k]),
+  },
+  {
+    type: STRING,
+    name: 'rarity',
+    ...desc('rarity'),
+    choices: choices(RARITY_FILTERS, (m, k) => m.Bot.rarity[k as keyof typeof m.Bot.rarity]),
   },
   { type: INTEGER, name: 'pl_min', ...desc('plMin'), min_value: 1, max_value: 160 },
   { type: INTEGER, name: 'pl_max', ...desc('plMax'), min_value: 1, max_value: 160 },

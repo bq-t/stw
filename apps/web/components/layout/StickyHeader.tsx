@@ -10,7 +10,24 @@ import { useEffect, useRef, useState } from 'react';
  */
 export function StickyHeader({ children }: { children: React.ReactNode }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | null>(null);
+
+  // The header's height as `--header-h` on <html>: bars that pin under it (`--stick-top` in
+  // globals.css) follow it, it is taller on phones (the mode tabs get a row of their own).
+  useEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const ro = new ResizeObserver(() =>
+      root.style.setProperty('--header-h', `${el.offsetHeight}px`),
+    );
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--header-h');
+    };
+  }, []);
 
   useEffect(() => {
     const el = wrap.current;
@@ -44,7 +61,9 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
 
   return (
     <div ref={wrap} style={height === null ? undefined : { height }}>
-      <div className={height === null ? undefined : 'header-stuck'}>{children}</div>
+      <div ref={inner} className={height === null ? undefined : 'header-stuck'}>
+        {children}
+      </div>
     </div>
   );
 }

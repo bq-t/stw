@@ -49,6 +49,8 @@ interface PreviewRequest {
   refresh?: boolean;
   /** Return the messages instead of posting them. */
   dry?: boolean;
+  /** Another channel id to post to (the bot must see it); DEV_PREVIEW_TARGET otherwise. */
+  target?: string;
 }
 
 type Data = Record<string, unknown>;
@@ -91,9 +93,39 @@ function withFakeVbucks(snapshot: DaySnapshot, count: number): DaySnapshot {
   return { ...snapshot, missions, vbucksTotal: total };
 }
 
+/** Mythic lead survivors for fake_mythic. */
+const MYTHIC_LEADS = [
+  'Worker:managerdoctor_sr_kingsly_t01',
+  'Worker:managerengineer_sr_maths_t01',
+  'Worker:managerexplorer_sr_birdie_t01',
+  'Worker:managermartialartist_sr_dragon_t01',
+];
+
+/** Adds a mythic lead survivor to `count` alert missions, spread over the day (no such day yet). */
+function withFakeMythic(snapshot: DaySnapshot, count: number): DaySnapshot {
+  const alerts = snapshot.missions.filter((m) => m.alertRewards.length);
+  const step = Math.max(1, Math.floor(alerts.length / Math.max(1, count)));
+  const picked = new Set(alerts.filter((_, k) => k % step === 0).slice(0, count));
+  let n = 0;
+  return {
+    ...snapshot,
+    missions: snapshot.missions.map((m) =>
+      picked.has(m)
+        ? {
+            ...m,
+            alertRewards: [
+              { itemId: MYTHIC_LEADS[n++ % MYTHIC_LEADS.length]!, quantity: 1, isVbucks: false },
+              ...m.alertRewards,
+            ],
+          }
+        : m,
+    ),
+  };
+}
+
 /** Posts one message to the preview channel or webhook. Ephemeral messages become normal. */
-async function postTo(env: Env, data: Data): Promise<void> {
-  const target = env.DEV_PREVIEW_TARGET!;
+async function postTo(env: Env, data: Data, to?: string): Promise<void> {
+  const target = to && /^\d{17,20}$/.test(to) ? to : env.DEV_PREVIEW_TARGET!;
   const flags = typeof data.flags === 'number' ? data.flags & ~EPHEMERAL : undefined;
   const body = { allowed_mentions: { parse: [] }, ...data, flags };
   if (target.startsWith('https://')) {
@@ -167,7 +199,9 @@ async function notify(
     let snapshot = await store.getCurrent();
     if (!snapshot) throw new Error('no snapshot in the local KV: run with --refresh or seed:local');
     const history = await store.getHistory();
-    const { fake_vbucks: fake, no_vbucks: none, ...opts } = req.options ?? {};
+    const { fake_vbucks: fake, no_vbucks: none, fake_mythic: mythic, ...opts } = req.options ?? {};
+    // fake_mythic=N: a mythic lead survivor on N alert missions (the rarity filter).
+    if (typeof mythic === 'number') snapshot = withFakeMythic(snapshot, mythic);
     // fake_vbucks=N: put 50–200 V-Bucks on N alert missions, to see a split card on a quiet day.
     if (typeof fake === 'number') snapshot = withFakeVbucks(snapshot, fake);
     // no_vbucks=1: the same day without V-Bucks (the "No V-Bucks today" card).
@@ -212,7 +246,7 @@ export async function handlePreview(
     const messages: Data[] = [];
     const post: Post = async (data) => {
       messages.push(data);
-      if (!req.dry) await postTo(env, data);
+      if (!req.dry) await postTo(env, data, req.target);
     };
     if (req.notify) {
       const note = await notify(req, env, post, locale, now);

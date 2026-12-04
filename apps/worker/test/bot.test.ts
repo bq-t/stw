@@ -213,6 +213,36 @@ describe('subscriptions', () => {
     expect(describeFilter(subscriptionFilter(undefined), 'en')).toBe('Any alert');
   });
 
+  it('maps the rarity option and names it in the summary', async () => {
+    const { subscriptionFilter } = await import('../src/bot/interactions');
+    const { describeFilter, leadReward } = await import('../src/bot/subscriptions');
+    const f = subscriptionFilter([
+      { name: 'reward', type: 3, value: 'survivor' },
+      { name: 'rarity', type: 3, value: 'mythic' },
+    ]);
+    expect(f).toMatchObject({ rewards: ['survivor'], minRarity: 'mythic' });
+    expect(describeFilter(f, 'en')).toBe('Survivors · Mythic');
+    expect(describeFilter(f, 'ru')).toBe('Выжившие · Мифические');
+    expect(
+      describeFilter(subscriptionFilter([{ name: 'rarity', type: 3, value: 'legendary' }]), 'en'),
+    ).toBe('Any alert · Legendary and above');
+    expect(subscriptionFilter([{ name: 'rarity', type: 3, value: 'junk' }])).not.toHaveProperty(
+      'minRarity',
+    );
+    // The headline is the rarest matching reward, not the largest.
+    const m = mission(1, {
+      alertRewards: [
+        { itemId: 'Worker:workerbasic_vr_t01', quantity: 3, isVbucks: false },
+        { itemId: 'Worker:managerdoctor_sr_kingsly_t01', quantity: 1, isVbucks: false },
+      ],
+    });
+    const legendary = subscriptionFilter([
+      { name: 'reward', type: 3, value: 'survivor' },
+      { name: 'rarity', type: 3, value: 'rare' },
+    ]);
+    expect(leadReward(m, legendary)?.itemId).toBe('Worker:managerdoctor_sr_kingsly_t01');
+  });
+
   it('builds the notification only from matching missions', async () => {
     const { notificationMessage } = await import('../src/bot/subscriptions');
     const { parseSubscriptionFilter } = await import('@stw/shared');

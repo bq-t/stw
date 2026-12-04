@@ -7,14 +7,15 @@ import {
   matchesFilters,
   PL_MAX,
   PL_MIN,
+  RARITY_FILTERS,
   REWARD_CATEGORIES,
-  rewardCategory,
+  rewardMatches,
   type AlertFilter,
   type MissionFilters,
   type RewardCategory,
 } from './missions';
 import { ITEMS } from './items';
-import { ZONES, type Mission, type Zone } from './types';
+import { ZONES, type Mission, type Rarity, type Zone } from './types';
 
 export interface SubscriptionFilter extends MissionFilters {
   /** Exact reward item id (e.g. "AccountResource:reagent_c_t01"). */
@@ -39,13 +40,16 @@ export const MIN_QTY_MAX = 100_000;
 export function matchesSubscription(m: Mission, f: SubscriptionFilter): boolean {
   if (!matchesFilters(m, f)) return false;
   const min = f.minQty ?? 1;
-  if (f.item) return allRewards(m).some((r) => r.itemId === f.item && r.quantity >= min);
-  if (f.minQty && f.minQty > 1) {
+  if (f.item)
     return allRewards(m).some(
       (r) =>
-        !IGNORED_REWARDS.has(r.itemId) &&
+        r.itemId === f.item &&
         r.quantity >= min &&
-        (!f.rewards.length || f.rewards.includes(rewardCategory(r.itemId))),
+        rewardMatches(r, { rewards: [], minRarity: f.minRarity }),
+    );
+  if (f.minQty && f.minQty > 1) {
+    return allRewards(m).some(
+      (r) => !IGNORED_REWARDS.has(r.itemId) && r.quantity >= min && rewardMatches(r, f),
     );
   }
   return true;
@@ -78,6 +82,7 @@ export function parseSubscriptionFilter(raw: unknown): SubscriptionFilter | null
   if (typeof o.item === 'string' && /^[A-Za-z]+:[\w.-]{1,120}$/.test(o.item)) f.item = o.item;
   const min = intIn(o.minQty, 1, MIN_QTY_MAX);
   if (min && min > 1) f.minQty = min;
+  if (RARITY_FILTERS.includes(o.minRarity as Rarity)) f.minRarity = o.minRarity as Rarity;
   if (o.card === 'vbucks') f.card = 'vbucks';
   return f;
 }

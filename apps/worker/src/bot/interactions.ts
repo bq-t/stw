@@ -7,12 +7,14 @@ import {
   filtersToParams,
   matchesFilters,
   MIN_QTY_MAX,
+  RARITY_FILTERS,
   REWARD_CATEGORIES,
   rotationDay,
   ZONES,
   type AlertFilter,
   type Mission,
   type MissionFilters,
+  type Rarity,
   type RewardCategory,
   type SubscriptionFilter,
   type Zone,
@@ -122,9 +124,10 @@ export function missionFilters(opts: CommandOption[] | undefined): MissionFilter
   const zone = option(opts, 'zone');
   const alert = option(opts, 'alert');
   const reward = option(opts, 'reward');
+  const rarity = option(opts, 'rarity');
   const a = Number(option(opts, 'pl_min') ?? DEFAULT_FILTERS.plMin);
   const b = Number(option(opts, 'pl_max') ?? DEFAULT_FILTERS.plMax);
-  return {
+  const f: MissionFilters = {
     zones: ZONES.includes(zone as Zone) ? [zone as Zone] : [],
     alert: (['miniboss', 'alerts', 'all', 'vbucks'] as const).includes(alert as AlertFilter)
       ? (alert as AlertFilter)
@@ -133,6 +136,8 @@ export function missionFilters(opts: CommandOption[] | undefined): MissionFilter
     plMin: Math.min(a, b),
     plMax: Math.max(a, b),
   };
+  if (RARITY_FILTERS.includes(rarity as Rarity)) f.minRarity = rarity as Rarity;
+  return f;
 }
 
 /** /subscribe and /setup alerts options → subscription filter. */
